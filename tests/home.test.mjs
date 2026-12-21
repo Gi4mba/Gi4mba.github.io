@@ -210,3 +210,25 @@ test('contrast: surfaces are told apart and text stays well above 4.5:1', () => 
   assert.ok(ratio('field', 'ground') >= 1.3, `field/ground ${ratio('field', 'ground').toFixed(2)}`);
   assert.ok(ratio('paper', 'ground') >= 12, `paper/ground ${ratio('paper', 'ground').toFixed(2)}`);
 });
+
+test('rhythm: major vertical steps use one token, sections one gap', () => {
+  assert.match(css, /--block:\s*clamp\(/);
+  const rule = (sel) => {
+    const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
+    assert.ok(m, `missing rule ${sel}`);
+    return m[1];
+  };
+  assert.match(rule('.dao'), /padding-block:\s*var\(--block\)/);
+  assert.match(rule('.sim'), /margin-top:\s*var\(--block\)/);
+  assert.match(rule('.facts'), /margin-top:\s*var\(--block\)/);
+  assert.match(rule('.certs-band'), /margin-top:\s*var\(--block\)/);
+  assert.match(rule('.contact'), /padding-block:\s*var\(--block\)/);
+  assert.match(rule('.foot'), /margin-top:\s*var\(--gap\)/);
+});
+
+test('hero: the portrait takes at least five of twelve columns', () => {
+  const m = css.match(/\.hero-pic\s*\{[^}]*grid-column:\s*(\d+)\s*\/\s*span\s*(\d+)/);
+  assert.ok(m, 'hero-pic grid-column not found');
+  assert.ok(Number(m[2]) >= 5, `hero-pic spans ${m[2]}`);
+  assert.match(css, /\.hero-pic img\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
+});
