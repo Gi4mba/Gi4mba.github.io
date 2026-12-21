@@ -120,3 +120,14 @@ test('copy: generic lines are gone, concrete ones are in, in both languages', ()
   assert.ok(en.includes('<p>Tell me what you are working on. The form sends me an email, and I reply to the address you leave.</p>'));
   assert.ok(it.includes("<p>Raccontami cosa stai costruendo. Il modulo mi arriva per email e rispondo all'indirizzo che lasci.</p>"));
 });
+
+// ---- work row ---------------------------------------------------------------
+test('work: two project panels and the GitHub link under them, no filler card', () => {
+  for (const [html, label] of [[en, 'More code on GitHub'], [it, 'Altro codice su GitHub']]) {
+    assert.doesNotMatch(html, /panel--end/);
+    assert.equal((html.match(/<li class="panel"/g) ?? []).length, 2);
+    assert.equal(html.split(label).length - 1, 1);
+    const more = html.match(/<p class="wrap work-more">[\s\S]*?<\/p>/)?.[0] ?? '';
+    assert.match(more, new RegExp(`<a [^>]*href="https://github.com/Gi4mba"[^>]*>${label}</a>`));
+  }
+});

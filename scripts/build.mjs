@@ -143,13 +143,14 @@ function renderHome(lang) {
       '</li>',
     ].filter(Boolean).join('\n');
   });
-  panels.push(`<li class="panel panel--end">\n  <h3>${MORE[lang]}</h3>\n  <a class="btn" href="${GITHUB}" target="_blank" rel="noopener">GitHub</a>\n</li>`);
 
   const hint = `<p class="row-hint">${HINT[lang]}</p>`;
   let html = `${feature}\n\n${hint}\n<ul class="row" aria-label="${ROW[lang]}">\n${indent(panels.join('\n'), 2)}\n</ul>`;
-  if (PROJECTS_PAGE) {
-    html += `\n\n<p class="wrap work-more"><a class="textlink" href="${T[lang].path}">${T[lang].all}</a></p>`;
-  }
+  const more = [
+    PROJECTS_PAGE ? `<a class="textlink" href="${T[lang].path}">${T[lang].all}</a>` : null,
+    `<a class="textlink" href="${GITHUB}" target="_blank" rel="noopener">${MORE[lang]}</a>`,
+  ].filter(Boolean);
+  html += `\n\n<p class="wrap work-more">${more.join(' ')}</p>`;
   return indent(html, 6);
 }
 
