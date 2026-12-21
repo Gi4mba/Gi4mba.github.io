@@ -328,7 +328,23 @@ git commit -m "Style the declared owner-majority limit on the redesigned home"
 - [ ] **Passo 5:** inviare gli screenshot con `SendUserFile`. Fermare i server avviati (per PID). Chiedere all'utente se rimuovere il worktree `home-review` (`git worktree remove`), mostrando prima il percorso.
 
 
-### Task 8: Revisione e ottimizzazione del codice, audit generale e delle dipendenze
+### Task 8: Pagina Projects con lo stile della home
+
+**File:** `projects/index.html`, `it/progetti/index.html`, `assets/css/home.css`, `scripts/build.mjs`, `site.config.json`, `tests/home.test.mjs`. `assets/css/main.css` non si modifica: serve a 404 e stub.
+
+- [ ] **Passo 1: scrivere i test.** In EN e IT, con `--projects=on`: le due pagine caricano `home.css` e non `main.css`; ogni progetto compare con titolo, descrizione, stack e scheda di codice (stesso markup di `renderCard`); stessi token, stessa navigazione e stesso footer della home; con il flag spento le due pagine non esistono in `_site/`.
+
+- [ ] **Passo 2: `npm test`.** Atteso: FAIL.
+
+- [ ] **Passo 3: pagine e `build.mjs`.** Portare le due pagine sullo scheletro della home (intestazione, lingua, footer). Riusare `renderCard` per l'elenco, dal progetto più recente. Aggiungere a `home.css` solo le regole dell'elenco, con `--block` e `--gap` e senza nuovi usi del lime fuori dalla lista dei selettori ammessi.
+
+- [ ] **Passo 4: `npm test`; verifica visiva** con `node scripts/build.mjs --projects=on` a 1366px, 768px e 390px, EN e IT: nessun overflow, link "All projects" / "Tutti i progetti" della home funzionante.
+
+- [ ] **Passo 5: commit.** Il flag `features.projectsPage` resta `false`: attivarlo è una decisione a parte dell'utente.
+
+---
+
+### Task 9: Revisione e ottimizzazione del codice, audit generale e delle dipendenze
 
 **File:** `scripts/build.mjs`, `scripts/serve.mjs`, `assets/css/home.css`, `assets/js/home.js`, `package.json`, `.github/workflows/`, `tests/home.test.mjs`.
 
