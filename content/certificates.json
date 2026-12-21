@@ -1,15 +1,26 @@
 [
   {
+    "file": "javascript-learnn.png",
+    "date": "2026-08-30",
+    "alt": {
+      "en": "Learnn certificate: JavaScript course, final test passed on 30 August 2026.",
+      "it": "Attestato Learnn del corso di JavaScript: test finale superato il 30 agosto 2026."
+    }
+  },
+  {
+    "file": "web3-learnn.png",
+    "date": "2026-08-08",
+    "alt": {
+      "en": "Learnn certificate: Web 3.0 course, final test passed on 8 August 2026.",
+      "it": "Attestato Learnn del corso di Web 3.0: test finale superato l'8 agosto 2026."
+    }
+  },
+  {
     "file": "cybersecurity-learnn.png",
+    "date": "2024-12-23",
     "alt": {
       "en": "Learnn certificate: Cybersecurity course, final test passed on 23 December 2024.",
       "it": "Attestato Learnn del corso di Cybersecurity: test finale superato il 23 dicembre 2024."
     }
-  },
-  {
-    "placeholder": true
-  },
-  {
-    "placeholder": true
   }
 ]

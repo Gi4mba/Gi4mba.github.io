@@ -153,26 +153,29 @@ function renderHome(lang) {
   return indent(html, 6);
 }
 
-// Certificates: a looping band built from content/certificates.json
+// Certificates: a band the visitor scrolls by hand, built from content/certificates.json
 const CERT_LABEL = { en: 'Certificates', it: 'Attestati' };
+const CERT_DIR = join(ROOT, 'assets', 'img', 'certs');
 const certs = JSON.parse(readFileSync(join(ROOT, 'content', 'certificates.json'), 'utf8'));
-for (const c of certs) {
-  if (c.placeholder) continue;
-  if (!c.file || !c.alt?.en || !c.alt?.it) throw new Error('content/certificates.json: each entry needs file, alt.en and alt.it');
-  if (!existsSync(join(ROOT, 'assets', 'img', 'certs', c.file))) throw new Error(`content/certificates.json: assets/img/certs/${c.file} not found`);
+// width and height from the PNG header (IHDR), so the page does not shift while images load
+function pngSize(path) {
+  const b = readFileSync(path);
+  return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 }
+for (const c of certs) {
+  if (!c.file || !/^\d{4}-\d{2}-\d{2}$/.test(c.date ?? '') || !c.alt?.en || !c.alt?.it) {
+    throw new Error('content/certificates.json: each entry needs file, date (YYYY-MM-DD), alt.en and alt.it');
+  }
+  if (!existsSync(join(CERT_DIR, c.file))) throw new Error(`content/certificates.json: assets/img/certs/${c.file} not found`);
+  Object.assign(c, pngSize(join(CERT_DIR, c.file)));
+}
+certs.sort((a, b) => b.date.localeCompare(a.date)); // newest first
 
 function renderCerts(lang) {
-  const MIN = 6; // items per set: enough to be wider than any screen
-  const items = Array.from({ length: Math.ceil(MIN / certs.length) }, () => certs).flat();
-  const set = (hidden) => [
-    `<div class="certs-set"${hidden ? ' aria-hidden="true"' : ''}>`,
-    ...items.map((c) => c.placeholder
-      ? '  <figure class="cert"><div class="cert--soon" aria-hidden="true"></div></figure>'
-      : `  <figure class="cert"><img src="/assets/img/certs/${esc(c.file)}" alt="${hidden ? '' : esc(c.alt[lang])}" decoding="async"></figure>`),
-    '</div>',
-  ].join('\n');
-  return indent(`<div class="certs" role="group" aria-label="${CERT_LABEL[lang]}">\n  <div class="certs-track">\n${indent(set(false), 4)}\n${indent(set(true), 4)}\n  </div>\n</div>`, 6);
+  if (!certs.length) return '';
+  const items = certs.map((c) =>
+    `    <li class="cert"><img src="/assets/img/certs/${esc(c.file)}" alt="${esc(c.alt[lang])}" width="${c.width}" height="${c.height}" loading="lazy" decoding="async"></li>`);
+  return indent(`<div class="certs" role="group" aria-label="${CERT_LABEL[lang]}" tabindex="0">\n  <ul class="certs-row">\n${items.join('\n')}\n  </ul>\n</div>`, 6);
 }
 
 // Projects page

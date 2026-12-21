@@ -182,16 +182,12 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .path li { display: grid; gap: 8px; }
 .path-when { color: var(--acid); font: 500 20px var(--display); font-variant-numeric: tabular-nums; }
 .path-what { font: 500 var(--t-lead)/1.15 var(--display); letter-spacing: -0.025em; }
-/* Certificates: a looping band. Two identical sets; the track slides by exactly one set. */
-.certs { margin-top: clamp(56px, 6vw, 96px); overflow: hidden; }
-.certs-track { display: flex; width: max-content; animation: certs-loop 60s linear infinite; }
-.certs:hover .certs-track, .certs:focus-within .certs-track { animation-play-state: paused; }
-.certs-set { display: flex; gap: 12px; padding-right: 12px; }
-.cert { flex: none; margin: 0; }
-.cert img, .cert--soon { display: block; height: clamp(180px, 17vw, 260px); width: auto; }
-/* placeholders: add the file to assets/img/certs/, list it in content/certificates.json, delete the entry */
-.cert--soon { display: grid; place-items: center; aspect-ratio: 1719 / 1417; padding: 12px; background: var(--raise); color: var(--muted); font-size: var(--t-small); text-align: center; }
-@keyframes certs-loop { to { transform: translateX(-50%); } }
+/* Certificates: a band the visitor scrolls by hand. The certificates are near-black on a near-black
+   ground, so each one gets a hairline frame. Add one: file in assets/img/certs/, entry in content/certificates.json. */
+.certs { margin-top: clamp(56px, 6vw, 96px); padding: 1px var(--m); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--m); }
+.certs-row { display: flex; gap: 12px; width: max-content; }
+.cert { flex: none; margin: 0; scroll-snap-align: start; }
+.cert img { display: block; height: clamp(180px, 17vw, 260px); width: auto; box-shadow: 0 0 0 1px #ffffff40; }
 
 /* --- Contact: a violet field, one lit surface -------------------------------- */
 .contact { margin-top: var(--gap); padding-block: clamp(80px, 10vw, 160px); background: var(--field); color: #fff; }
@@ -267,9 +263,6 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .certs { overflow-x: auto; }
-  .certs-track { animation: none; }
-  .certs-set[aria-hidden] { display: none; }
   .btn, .textlink, .sim-presets button { transition: none; }
   .sim-seg { transition: none; }
 }
