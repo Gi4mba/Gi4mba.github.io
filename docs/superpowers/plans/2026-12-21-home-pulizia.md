@@ -327,6 +327,23 @@ git commit -m "Style the declared owner-majority limit on the redesigned home"
 
 - [ ] **Passo 5:** inviare gli screenshot con `SendUserFile`. Fermare i server avviati (per PID). Chiedere all'utente se rimuovere il worktree `home-review` (`git worktree remove`), mostrando prima il percorso.
 
+
+### Task 8: Revisione e ottimizzazione del codice, audit generale e delle dipendenze
+
+**File:** `scripts/build.mjs`, `scripts/serve.mjs`, `assets/css/home.css`, `assets/js/home.js`, `package.json`, `.github/workflows/`, `tests/home.test.mjs`.
+
+- [ ] **Passo 1: revisione del codice.** Con la skill `code-review` (livello `medium`) sul diff del branch rispetto a `main`. Cercare duplicazioni in `build.mjs` (renderer di schede, attestati, path), regole CSS morte o sovrascritte in `home.css`, valori ripetuti da portare nei token, selettori legati all'ordine del DOM. Ogni rilievo è accettato, rinviato o respinto per iscritto.
+
+- [ ] **Passo 2: ottimizzazione.** Misurare prima e dopo: peso di `_site/` (HTML, CSS, JS, immagini), dimensione e formato dei PNG in `assets/img/certs/` (valutare WebP o AVIF con `<picture>`, dimensioni e `loading="lazy"` coerenti con le larghezze mostrate), font caricati e `font-display`, assenza di CSS e JS non usati. Nessuna ottimizzazione senza numero prima e dopo.
+
+- [ ] **Passo 3: audit generale.** Con la skill `impeccable` (comando `audit`) più `security-review`: accessibilità (nomi accessibili, focus, `tabindex="0"` su `.certs` anche quando non scorre, ordine di lettura), CSP della pagina (`style-src 'self'`, nessuno `style=` o script inline), link esterni con `rel` corretto, `lang` e `hreflang` coerenti tra EN e IT, form di contatto (validazione, anti-spam, nessun dato personale in URL).
+
+- [ ] **Passo 4: audit delle dipendenze.** `npm audit` e `npm outdated`; il sito non ha dipendenze di runtime, quindi verificare anche `devDependencies`, versione di Node richiesta (22) e azioni di `.github/workflows/pages.yml` (versioni fissate, permessi minimi). Qualsiasi aggiornamento in un commit separato, con i test verdi.
+
+- [ ] **Passo 5: `npm test` e `npm run build`.** Atteso: tutti PASS, build senza errori, peso di `_site/` non superiore al valore misurato al passo 2.
+
+- [ ] **Passo 6: commit** per tema (codice, ottimizzazioni, dipendenze), senza trailer. Elencare nel messaggio finale i rilievi rinviati. Push solo su richiesta esplicita dell'utente.
+
 ---
 
 ## Fuori ambito
