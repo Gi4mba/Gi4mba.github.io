@@ -131,3 +131,15 @@ test('work: two project panels and the GitHub link under them, no filler card', 
     assert.match(more, new RegExp(`<a [^>]*href="https://github.com/Gi4mba"[^>]*>${label}</a>`));
   }
 });
+
+// ---- merged from main (PR #4) -----------------------------------------------
+test('main: the declared owner-majority limit and the new DnA-DAO data reach the home', () => {
+  assert.match(en, /<p class="sim-note sim-limit"><strong>Declared limit\.<\/strong>/);
+  assert.match(it, /<p class="sim-note sim-limit"><strong>Limite dichiarato\.<\/strong>/);
+  assert.ok(en.includes('55 in Foundry'));
+  assert.ok(it.includes('55 in Foundry'));
+});
+
+test('home.css styles the declared limit', () => {
+  assert.match(css, /\.sim-limit\s*\{/);
+});

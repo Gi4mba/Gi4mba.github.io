@@ -117,6 +117,9 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .sim-title { font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -0.02em; }
 .sim-note { max-width: 62ch; margin-top: 12px; color: var(--soft); }
 .sim-note code { font: 500 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
+/* the owner-majority limit the contract does not prevent, declared next to the simulator */
+.sim-limit { margin-top: 32px; padding-left: 16px; border-left: 2px solid var(--muted); }
+.sim-limit strong { color: var(--ink); font-weight: 500; }
 .sim-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 24px; margin-top: 48px; align-items: start; }
 .sim-controls { grid-column: 1 / span 5; display: grid; gap: 22px; }
 .sim-outcome { grid-column: 7 / span 6; min-width: 0; }
