@@ -13,8 +13,8 @@
   --ink: #f3effa;
   --soft: #d3cce2;
   --muted: #b2aac4;
-  --against: #ffb3f7;    /* simulator only */
-  --abstain: #b48cf0;    /* simulator only */
+  --against: #ffb3f7;    /* simulator and code cards */
+  --abstain: #b48cf0;    /* simulator and code cards */
 
   --display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -98,9 +98,17 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .dao-text { max-width: 52ch; margin-top: 32px; color: var(--soft); font-size: 20px; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 28px; color: var(--ink); font-size: 20px; font-weight: 400; }
 .dao .btn { margin-top: 40px; }
-.ph { display: block; width: 100%; aspect-ratio: 4 / 3; background: #3b3b40; } /* grey stand-in until the pictures arrive */
-.dao-pic { grid-column: 8 / span 5; transition: background-color 0.2s; }
-.dao-pic:hover { background: #4a4a50; }
+.dao-pic { grid-column: 8 / span 5; display: block; color: inherit; text-decoration: none; }
+/* project picture: the first lines of the project's real code, one size for all */
+.card-pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; padding: 16px; background: var(--ground); border: 1px solid #ffffff1f; transition: border-color 0.2s; }
+.card-pic::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 56px; background: linear-gradient(to right, transparent, var(--ground)); pointer-events: none; }
+.card-file { margin: 0 0 12px; color: var(--muted); font: 400 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.card-code { margin: 0; overflow: hidden; color: var(--soft); font: 400 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+.card-code code { font: inherit; }
+.tk-k { color: var(--abstain); }
+.tk-n { color: var(--against); }
+.tk-c { color: var(--muted); }
+.dao-pic:hover .card-pic, .panel:hover .card-pic { border-color: #ffffff4d; }
 .dao-name a { color: inherit; text-decoration: none; transition: color 0.2s; }
 .dao-name a:hover { color: var(--acid); }
 
@@ -150,8 +158,7 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .panel { position: relative; display: flex; flex-direction: column; padding: 28px 28px 32px; background: var(--raise); transition: background-color 0.2s; }
 .panel:not(.panel--end):hover { background: #1d1230; }
 .panel:focus-within { outline: 2px solid var(--acid); outline-offset: 3px; }
-.panel-pic { margin-bottom: 28px; transition: background-color 0.2s; }
-.panel:hover .panel-pic { background: #4a4a50; }
+.panel .card-pic { margin-bottom: 28px; }
 /* the project name is the link; its ::after stretches over the whole panel */
 .stretch { color: inherit; text-decoration: none; transition: color 0.2s; }
 .stretch::after { content: ""; position: absolute; inset: 0; }

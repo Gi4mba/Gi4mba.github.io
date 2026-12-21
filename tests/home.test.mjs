@@ -53,3 +53,39 @@ test('certificates: alt in the page language, size declared, no hidden duplicate
 test('certificates: the band scrolls from the keyboard', () => {
   assert.match(certsBlock(en), /^<div class="certs"[^>]*\btabindex="0"/);
 });
+
+// ---- project cards ----------------------------------------------------------
+const cards = (html) => html.match(/<div class="card-pic"[\s\S]*?<\/pre>\s*<\/div>/g) ?? [];
+
+test('home: no grey placeholder boxes', () => {
+  for (const html of [en, it]) assert.doesNotMatch(html, /class="[^"]*\bph\b/);
+});
+
+test('home: one code card per project, with its file and first snippet line', () => {
+  // order: featured, then cards (site.config.json): dna-dao, tongue-newsmanager, bio-shop
+  for (const html of [en, it]) {
+    const found = cards(html);
+    assert.equal(found.length, 3);
+    for (const c of found) assert.match(c, /aria-hidden="true"/);
+    assert.ok(textOf(found[0]).includes('src/GovernanceDAO.sol'));
+    assert.ok(textOf(found[2]).includes('src/pages/CheckoutPage.tsx'));
+    assert.ok(textOf(found[0]).includes('if (block.timestamp <= proposalRef.endTime) {'));
+    assert.ok(textOf(found[1]).includes('// ---- Checks ----'));
+  }
+});
+
+test('card: code symbols are text, not markup', () => {
+  assert.match(cards(en)[0], /&lt;=/);
+  assert.doesNotMatch(cards(en)[0], /<= /);
+});
+
+test('CSP: no style attribute and no inline script in the home', () => {
+  for (const html of [en, it]) {
+    assert.doesNotMatch(html, /\sstyle=/);
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)(?![^>]*ld\+json)/);
+  }
+});
+
+test('home.css: colours for the code tokens are defined', () => {
+  for (const t of ['tk-k', 'tk-n', 'tk-c']) assert.match(css, new RegExp(`\\.${t}\\b`));
+});

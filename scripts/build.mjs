@@ -123,7 +123,7 @@ function renderHome(lang) {
     `      <ul class="tags">${f.stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`,
     `      <a class="btn" href="${esc(f.repo)}" target="_blank" rel="noopener">${T[lang].repo}</a>`,
     '    </div>',
-    `    ${link(f, 'dao-pic ph', ' tabindex="-1" aria-hidden="true"')}</a>`,
+    `    ${link(f, 'dao-pic', ' tabindex="-1" aria-hidden="true"')}\n${indent(renderCard(f), 6)}\n    </a>`,
     '  </div>',
     f.extra[lang] ? `  <div class="wrap">\n${indent(f.extra[lang], 4)}\n  </div>` : null,
     f.spec?.length
@@ -136,7 +136,7 @@ function renderHome(lang) {
     const p = byId.get(id);
     return [
       '<li class="panel">',
-      '  <div class="ph panel-pic" aria-hidden="true"></div>',
+      indent(renderCard(p), 2),
       `  <h3>${link(p, 'stretch', ` aria-label="${esc(`${p.title} ${T[lang].on}`)}"`)}${esc(p.title)}</a></h3>`,
       `  <p>${esc((p.teaser ?? p.summary)[lang])}</p>`,
       `  <p class="panel-stack">${esc(p.stack.join(' · '))}</p>`,
@@ -253,6 +253,18 @@ function highlight(line, lang) {
     .replace(kw, '<span class="tk-k">$1</span>')
     .replace(/\b(\d+)\b/g, '<span class="tk-n">$1</span>');
   return html + (comment ? `<span class="tk-c">${esc(comment)}</span>` : '');
+}
+// Card: the project's picture on the home. The first lines of its real snippet, the same size for every project.
+const CARD_LINES = 8;
+function renderCard(p) {
+  if (!p.code) throw new Error(`${p.id}: the home card needs a snippet`);
+  const body = p.code.slice(0, CARD_LINES).map((l) => highlight(l, p.code.lang)).join('\n');
+  return [
+    '<div class="card-pic" aria-hidden="true">',
+    `  <p class="card-file">${esc(p.snippet.file)}</p>`,
+    `  <pre class="card-code"><code>${body}</code></pre>`,
+    '</div>',
+  ].join('\n');
 }
 function renderSnippet(p, lang) {
   const { file, lines: [from, to], commit, caption } = p.snippet;
