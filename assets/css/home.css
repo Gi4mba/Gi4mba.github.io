@@ -216,7 +216,7 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .form { grid-column: 8 / span 5; display: grid; gap: 20px; }
 .field { display: grid; gap: 8px; }
 .field label { color: #fff; font-size: 20px; font-weight: 400; }
-.field input, .field textarea { width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-radius: 0; background: #f6f2fb; color: #14101c; font: 400 20px var(--sans); }
+.field input, .field textarea { width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-radius: 0; background: var(--paper); color: var(--paper-ink); caret-color: var(--paper-ink); font: 400 20px var(--sans); }
 .field textarea { min-height: 148px; padding: 14px 16px; line-height: 1.5; resize: vertical; }
 .field input:focus, .field textarea:focus { outline: 3px solid var(--acid); outline-offset: 0; }
 .field input:user-invalid, .field textarea:user-invalid { outline: 3px solid var(--against); }
