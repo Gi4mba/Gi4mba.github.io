@@ -96,6 +96,7 @@ test('home.css: the acid accent only on actions, focus and the vote simulator', 
     ':root', ':focus-visible', 'input, textarea, button', '.skip', '.btn', '.btn:hover',
     '.panel:focus-within', '.field input:focus, .field textarea:focus',
     '.sim-status', '.sim-seg-for', '.sim-check[data-ok="true"]::before',
+    '.path-now .path-when',
   ];
   const flat = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const offenders = [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -142,4 +143,70 @@ test('main: the declared owner-majority limit and the new DnA-DAO data reach the
 
 test('home.css styles the declared limit', () => {
   assert.match(css, /\.sim-limit\s*\{/);
+});
+
+// ---- path -------------------------------------------------------------------
+const pathItems = (html) => [...(html.match(/<ol class="path">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<li( class="[^"]*")?>([\s\S]*?)<\/li>/g)]
+  .map((m) => ({ cls: m[1] ?? '', when: textOf(m[2].match(/<span class="path-when">([\s\S]*?)<\/span>(?=<span)/)?.[1] ?? ''), what: textOf(m[2].match(/<span class="path-what">([\s\S]*?)<\/span>/)?.[1] ?? '') }));
+
+test('path: work, courses and certificates with their dates, newest first', () => {
+  assert.deepEqual(pathItems(en).map((i) => i.when), ['May 2025 – Present', 'Aug 2026', 'Aug 2026', '2024–2026', 'Dec 2024']);
+  assert.deepEqual(pathItems(it).map((i) => i.when), ['Mag 2025 – Presente', 'Ago 2026', 'Ago 2026', '2024–2026', 'Dic 2024']);
+  assert.equal(pathItems(en)[0].what, 'IT Systems & Web Developer · Maiora SpA SB');
+  assert.equal(pathItems(it)[0].what, 'IT Systems & Web Developer · Maiora SpA SB');
+  assert.match(pathItems(en)[1].what, /^JavaScript course, final exam passed · Learnn$/);
+  assert.match(pathItems(it)[2].what, /^Corso di Web 3\.0, test finale superato · Learnn$/);
+});
+
+test('path: only what is still going on is marked as current', () => {
+  for (const html of [en, it]) {
+    assert.deepEqual(pathItems(html).map((i) => i.cls), [' class="path-now"', '', '', '', '']);
+  }
+});
+
+// ---- certificates on a pale shelf ------------------------------------------
+test('certificates: sit on a pale band, no outline around the images', () => {
+  for (const html of [en, it]) assert.match(html, /<div class="certs-band">\s*<div class="certs"/);
+  assert.doesNotMatch(css, /\.cert img[^}]*box-shadow/);
+});
+
+// ---- code cards that fill their frame --------------------------------------
+test('card: header with file and language, line numbers, ten lines at most', () => {
+  const dao = cards(en)[0];
+  assert.match(dao, /<p class="card-file">src\/GovernanceDAO\.sol<\/p>/);
+  assert.match(dao, /<span class="card-lang">Solidity<\/span>/);
+  assert.match(dao, /<pre class="card-ln">249\n250\n/);
+  const bio = cards(en)[2];
+  assert.match(bio, /<span class="card-lang">TypeScript<\/span>/);
+  assert.equal(bio.match(/<pre class="card-code"><code>([\s\S]*?)<\/code>/)[1].split('\n').length, 10);
+  assert.doesNotMatch(css, /\.card-file[^}]*monospace/);
+});
+
+// ---- stack ------------------------------------------------------------------
+test('stack: three rows, each with its name, its line and its tools', () => {
+  for (const html of [en, it]) {
+    const rows = html.match(/<div class="stack-row">[\s\S]*?<\/ul>/g) ?? [];
+    assert.equal(rows.length, 3);
+    for (const r of rows) assert.match(r, /<h3>[^<]+<\/h3>\s*<p>[^<]+<\/p>\s*<ul>(<li>[^<]+<\/li>)+<\/ul>/);
+    assert.doesNotMatch(html, /stack-grid|stack-col/);
+  }
+});
+
+// ---- contrast ---------------------------------------------------------------
+test('contrast: surfaces are told apart and text stays well above 4.5:1', () => {
+  const tok = (name) => {
+    const hex = css.match(new RegExp(`--${name}:\\s*#([0-9a-f]{6})`, 'i'))?.[1];
+    assert.ok(hex, `--${name} missing`);
+    return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  };
+  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const ratio = (a, b) => { const [x, y] = [lum(tok(a)), lum(tok(b))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const surface of ['ground', 'raise', 'field', 'paper']) {
+    const inks = surface === 'paper' ? ['paper-ink'] : ['ink', 'soft', 'muted'];
+    for (const ink of inks) assert.ok(ratio(ink, surface) >= 7, `${ink} on ${surface}: ${ratio(ink, surface).toFixed(2)}`);
+  }
+  assert.ok(ratio('raise', 'ground') >= 1.3, `raise/ground ${ratio('raise', 'ground').toFixed(2)}`);
+  assert.ok(ratio('field', 'ground') >= 1.3, `field/ground ${ratio('field', 'ground').toFixed(2)}`);
+  assert.ok(ratio('paper', 'ground') >= 12, `paper/ground ${ratio('paper', 'ground').toFixed(2)}`);
 });

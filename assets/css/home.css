@@ -5,14 +5,16 @@
 
 :root {
   --ground: #07060c;
-  --raise: #130b1f;      /* one tone step above the ground */
-  --field: #1d0b36;      /* deep violet, whole-field sections */
+  --raise: #2a1d4a;      /* panels: clearly above the ground */
+  --field: #2d1559;      /* deep violet, whole-field sections */
   --violet: #9824e5;
-  --acid: #d4ff00;       /* the action, and "approved" */
+  --acid: #d4ff00;       /* the action, "approved", what is still going on */
+  --paper: #ece8f4;      /* the pale shelf the certificates stand on */
+  --paper-ink: #14101f;
 
   --ink: #f3effa;
   --soft: #d3cce2;
-  --muted: #b2aac4;
+  --muted: #c6bfd8;
   --against: #ffb3f7;    /* simulator and code cards */
   --abstain: #b48cf0;    /* simulator and code cards */
 
@@ -100,15 +102,20 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .dao .btn { margin-top: 40px; }
 .dao-pic { grid-column: 8 / span 5; display: block; color: inherit; text-decoration: none; }
 /* project picture: the first lines of the project's real code, one size for all */
-.card-pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; padding: 16px; background: var(--ground); border: 1px solid #ffffff1f; transition: border-color 0.2s; }
-.card-pic::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 56px; background: linear-gradient(to right, transparent, var(--ground)); pointer-events: none; }
-.card-file { margin: 0 0 12px; color: var(--muted); font: 400 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.card-code { margin: 0; overflow: hidden; color: var(--soft); font: 400 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+/* The card is a container: type, padding and gaps are in cqi, so the code fills the same share of the
+   4:3 frame at every width. Ten lines at 5.3cqi each is the body; longer snippets fade out at the foot. */
+.card-pic { container-type: inline-size; display: flex; flex-direction: column; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ground); }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4cqi; padding: 3.4cqi 5cqi; background: #1a1230; font: 500 13px/1.2 var(--sans); font: 500 max(11px, 3.2cqi)/1.2 var(--sans); }
+.card-file { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.card-lang { flex: none; color: var(--muted); }
+.card-body { display: flex; flex: 1; min-height: 0; gap: 3.4cqi; padding: 4cqi 5cqi 0; overflow: hidden; font: 400 12px/1.62 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font: 400 max(11px, 3.3cqi)/1.62 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.card-ln, .card-code { margin: 0; font: inherit; }
+.card-ln { flex: none; text-align: right; color: #8a81a3; }
+.card-code { flex: 1; min-width: 0; overflow: hidden; white-space: pre; color: var(--soft); -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); }
 .card-code code { font: inherit; }
 .tk-k { color: var(--abstain); }
 .tk-n { color: var(--against); }
 .tk-c { color: var(--muted); }
-.dao-pic:hover .card-pic, .panel:hover .card-pic { border-color: #ffffff4d; }
 .dao-name a { color: inherit; text-decoration: none; transition: color 0.2s; }
 .dao-name a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
@@ -159,7 +166,7 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 .row-hint { display: none; }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding-inline: var(--m); }
 .panel { position: relative; display: flex; flex-direction: column; padding: 28px 28px 32px; background: var(--raise); transition: background-color 0.2s; }
-.panel:hover { background: #1d1230; }
+.panel:hover { background: #33265a; }
 .panel:focus-within { outline: 2px solid var(--acid); outline-offset: 3px; }
 .panel .card-pic { margin-bottom: 28px; }
 /* the project name is the link; its ::after stretches over the whole panel */
@@ -177,27 +184,29 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 }
 
 /* --- Stack: three columns of names, one size ------------------------------ */
-.stack-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 56px 24px; padding-inline: var(--m); }
-.stack-col { grid-column: span 4; }
-.stack-col h3 { font-size: 28px; letter-spacing: -0.025em; }
-.stack-col p { margin-top: 12px; max-width: 32ch; color: var(--soft); }
-.stack-col ul { margin-top: 24px; font-size: 20px; line-height: 1.35; color: var(--ink); font-weight: 400; }
+.stack { display: grid; gap: clamp(40px, 5vw, 72px); padding-inline: var(--m); }
+.stack-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 24px; align-items: baseline; }
+.stack-row h3 { grid-column: 1 / span 4; font-size: 28px; letter-spacing: -0.025em; }
+.stack-row p { grid-column: 1 / span 4; grid-row: 2; max-width: 32ch; color: var(--soft); }
+.stack-row ul { grid-column: 5 / -1; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 4px 40px; color: var(--ink); font: 600 var(--t-lead)/1.15 var(--display); letter-spacing: -0.03em; }
 
 /* --- Path: the dates in large type, the certificate lit --------------------- */
 .path-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 56px 24px; padding-inline: var(--m); align-items: center; }
-.path { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
-.path li { display: grid; gap: 8px; }
-.path-when { color: var(--soft); font: 500 20px var(--display); font-variant-numeric: tabular-nums; }
-.path-what { font: 500 var(--t-lead)/1.15 var(--display); letter-spacing: -0.025em; }
-/* Certificates: a band the visitor scrolls by hand. The certificates are near-black on a near-black
-   ground, so each one gets a hairline frame. Add one: file in assets/img/certs/, entry in content/certificates.json. */
-.certs { margin-top: clamp(56px, 6vw, 96px); padding: 1px var(--m); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--m); }
+.path { grid-column: 1 / -1; display: grid; gap: 28px; }
+.path li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px 24px; align-items: baseline; }
+.path-when { grid-column: 1 / span 4; color: var(--soft); font: 500 20px var(--display); font-variant-numeric: tabular-nums; }
+.path-what { grid-column: 5 / -1; font: 500 var(--t-lead)/1.15 var(--display); letter-spacing: -0.025em; }
+.path-now .path-when { color: var(--acid); } /* what is still going on */
+/* Certificates: dark documents on a pale shelf, so each one is plainly there. The visitor scrolls the band by hand. */
+.certs-band { margin-top: clamp(56px, 6vw, 96px); padding-block: clamp(28px, 3.6vw, 52px); background: var(--paper); }
+.certs { padding-inline: var(--m); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--m); }
+.certs:focus-visible { outline-color: var(--paper-ink); }
 .certs-row { display: flex; gap: 12px; width: max-content; }
 .cert { flex: none; margin: 0; scroll-snap-align: start; }
-.cert img { display: block; height: clamp(180px, 17vw, 260px); width: auto; box-shadow: 0 0 0 1px #ffffff40; }
+.cert img { display: block; height: clamp(180px, 17vw, 260px); width: auto; }
 
 /* --- Contact: a violet field, one lit surface -------------------------------- */
-.contact { margin-top: var(--gap); padding-block: clamp(80px, 10vw, 160px); background: var(--field); color: #fff; }
+.contact { padding-block: clamp(72px, 8vw, 128px); background: var(--field); color: #fff; }
 .contact-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 56px 24px; padding-inline: var(--m); align-items: start; }
 .contact-copy { grid-column: 1 / span 6; }
 .contact h2 { color: #fff; font-size: var(--t-title); font-weight: 600; letter-spacing: -0.045em; }
@@ -227,13 +236,15 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
 
 /* --- Phone ---------------------------------------------------------------- */
 @media (max-width: 860px) {
-  .hero-copy, .hero-pic, .dao-main, .dao-pic, .sim-controls, .sim-outcome, .path, .contact-copy, .form, .stack-col { grid-column: 1 / -1; }
+  .hero-copy, .hero-pic, .dao-main, .dao-pic, .sim-controls, .sim-outcome, .path, .contact-copy, .form { grid-column: 1 / -1; }
   .hero-pic { max-width: 360px; }
-  .hero, .dao-grid, .sim-grid, .stack-grid, .path-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .hero, .dao-grid, .sim-grid, .path-grid, .contact-grid, .stack-row, .path li { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .hero { min-height: 0; padding-top: 32px; padding-bottom: 72px; }
   .lede { font-size: 22px; }
   .dao-text, .contact-copy p { font-size: 20px; }
-  .path { grid-template-columns: minmax(0, 1fr); }
+  .stack-row h3, .stack-row p, .stack-row ul, .path-when, .path-what { grid-column: 1 / -1; grid-row: auto; }
+  .stack-row, .path li { gap: 8px; }
+  .stack-row ul { margin-top: 8px; font-size: 24px; }
   .path-what { font-size: 24px; }
   .foot { grid-template-columns: 1fr; gap: 4px; margin-top: 20svh; }
   .foot nav ul { justify-content: flex-start; }
@@ -259,11 +270,11 @@ input, textarea, button { caret-color: var(--acid); accent-color: var(--acid); }
   @supports (animation-timeline: view()) {
     .hero-pic img { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
     .sec-title, .dao-main > *, .dao-pic, .sim-title, .sim-note, .sim-controls, .sim-outcome, .facts > *,
-    .panel, .stack-col, .path li, .contact-copy > *, .form > * {
+    .panel, .stack-row, .path li, .contact-copy > *, .form > * {
       animation: rise linear forwards; animation-timeline: view(); animation-range: entry 0% entry 38%;
     }
-    .dao-main > :nth-child(2), .stack-col:nth-child(2), .contact-copy > :nth-child(2) { animation-range: entry 6% entry 44%; }
-    .dao-main > :nth-child(3), .stack-col:nth-child(3), .contact-copy > :nth-child(3) { animation-range: entry 12% entry 50%; }
+    .dao-main > :nth-child(2), .stack-row:nth-child(2), .contact-copy > :nth-child(2) { animation-range: entry 6% entry 44%; }
+    .dao-main > :nth-child(3), .stack-row:nth-child(3), .contact-copy > :nth-child(3) { animation-range: entry 12% entry 50%; }
     .dao-main > :nth-child(4) { animation-range: entry 18% entry 56%; }
   }
   .row { scroll-behavior: smooth; }

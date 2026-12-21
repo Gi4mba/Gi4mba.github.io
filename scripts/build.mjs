@@ -176,7 +176,7 @@ function renderCerts(lang) {
   if (!certs.length) return '';
   const items = certs.map((c) =>
     `    <li class="cert"><img src="/assets/img/certs/${esc(c.file)}" alt="${esc(c.alt[lang])}" width="${c.width}" height="${c.height}" loading="lazy" decoding="async"></li>`);
-  return indent(`<div class="certs" role="group" aria-label="${CERT_LABEL[lang]}" tabindex="0">\n  <ul class="certs-row">\n${items.join('\n')}\n  </ul>\n</div>`, 6);
+  return indent(`<div class="certs-band">\n  <div class="certs" role="group" aria-label="${CERT_LABEL[lang]}" tabindex="0">\n    <ul class="certs-row">\n${items.join('\n')}\n    </ul>\n  </div>\n</div>`, 6);
 }
 
 // Projects page
@@ -255,15 +255,23 @@ function highlight(line, lang) {
     .replace(/\b(\d+)\b/g, '<span class="tk-n">$1</span>');
   return html + (comment ? `<span class="tk-c">${esc(comment)}</span>` : '');
 }
-// Card: the project's picture on the home. The first lines of its real snippet, the same size for every project.
-const CARD_LINES = 8;
+// Card: the project's picture on the home. The first lines of its real snippet with their real line
+// numbers, set in a header (file, language) and a body; type size follows the card width, so the code
+// fills the same share of the frame at every width.
+const CARD_LINES = 10;
+const LANGS = { sol: 'Solidity', ts: 'TypeScript' };
 function renderCard(p) {
   if (!p.code) throw new Error(`${p.id}: the home card needs a snippet`);
-  const body = p.code.slice(0, CARD_LINES).map((l) => highlight(l, p.code.lang)).join('\n');
+  const shown = p.code.slice(0, CARD_LINES);
+  const nums = shown.map((_, i) => p.snippet.lines[0] + i).join('\n');
+  const body = shown.map((l) => highlight(l, p.code.lang)).join('\n');
   return [
     '<div class="card-pic" aria-hidden="true">',
-    `  <p class="card-file">${esc(p.snippet.file)}</p>`,
-    `  <pre class="card-code"><code>${body}</code></pre>`,
+    `  <div class="card-head"><p class="card-file">${esc(p.snippet.file)}</p><span class="card-lang">${esc(LANGS[p.code.lang] ?? p.code.lang)}</span></div>`,
+    '  <div class="card-body">',
+    `    <pre class="card-ln">${nums}</pre>`,
+    `    <pre class="card-code"><code>${body}</code></pre>`,
+    '  </div>',
     '</div>',
   ].join('\n');
 }
