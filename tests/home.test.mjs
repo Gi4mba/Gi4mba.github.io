@@ -104,3 +104,19 @@ test('home.css: the acid accent only on actions, focus and the vote simulator', 
     .filter((sel) => !ACID_ALLOWED.includes(sel));
   assert.deepEqual(offenders, []);
 });
+
+// ---- headings and copy ------------------------------------------------------
+test('copy: generic lines are gone, concrete ones are in, in both languages', () => {
+  for (const old of ['The contract first, then the rest.', 'Have a contract to build? Write me.', 'The conversation starts here.']) {
+    assert.ok(!en.includes(old), old);
+  }
+  for (const old of ['Prima il contratto, poi il resto.', 'Hai un contratto da realizzare? Scrivimi.', 'il confronto parte da qui']) {
+    assert.ok(!it.includes(old), old);
+  }
+  assert.match(en, /<h2 class="sec-title" id="stack-title">What I work with<\/h2>/);
+  assert.match(it, /<h2 class="sec-title" id="stack-title">Con cosa lavoro<\/h2>/);
+  assert.match(en, /<h2 id="contact-title">Write to me<\/h2>/);
+  assert.match(it, /<h2 id="contact-title">Scrivimi<\/h2>/);
+  assert.ok(en.includes('<p>Tell me what you are working on. The form sends me an email, and I reply to the address you leave.</p>'));
+  assert.ok(it.includes("<p>Raccontami cosa stai costruendo. Il modulo mi arriva per email e rispondo all'indirizzo che lasci.</p>"));
+});
