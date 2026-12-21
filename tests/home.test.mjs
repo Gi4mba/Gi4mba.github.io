@@ -89,3 +89,18 @@ test('CSP: no style attribute and no inline script in the home', () => {
 test('home.css: colours for the code tokens are defined', () => {
   for (const t of ['tk-k', 'tk-n', 'tk-c']) assert.match(css, new RegExp(`\\.${t}\\b`));
 });
+
+// ---- one accent -------------------------------------------------------------
+test('home.css: the acid accent only on actions, focus and the vote simulator', () => {
+  const ACID_ALLOWED = [
+    ':root', ':focus-visible', 'input, textarea, button', '.skip', '.btn', '.btn:hover',
+    '.panel:focus-within', '.field input:focus, .field textarea:focus',
+    '.sim-status', '.sim-seg-for', '.sim-check[data-ok="true"]::before',
+  ];
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const offenders = [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => /--acid|#d4ff00|#e4ff4d/i.test(body))
+    .map(([, sel]) => sel.trim().replace(/\s+/g, ' '))
+    .filter((sel) => !ACID_ALLOWED.includes(sel));
+  assert.deepEqual(offenders, []);
+});
